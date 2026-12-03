@@ -45,13 +45,13 @@ ul { margin: 0; padding: 0; list-style: none; }
   font-family: var(--f-display);
   font-weight: 900;
   text-transform: uppercase;
-  line-height: .86;
+  line-height: 1;
   letter-spacing: .005em;
   font-size: clamp(46px, min(12.5vw, 13.5vh), 128px);
   color: var(--purple);
 }
 .display i { font-style: normal; color: var(--green); }
-.line { display: block; overflow: hidden; padding-top: .14em; margin-top: -.14em; }
+.line { display: block; overflow: hidden; padding: .2em 0 .06em; margin: -.2em 0 -.06em; }
 .line > span { display: inline-block; }
 .mono {
   font-family: var(--f-mono);
@@ -234,8 +234,8 @@ main { position: relative; z-index: 1; }
 
 /* ---------- s animáciami: scény sú „pin“ a pozadie riadi scroll ---------- */
 .is-motion .scene { padding: 0; min-height: 0; background: transparent; }
-.is-motion .scene--hero, .is-motion .scene--convo { height: 200vh; }
-.is-motion .scene--life, .is-motion .scene--loud, .is-motion .scene--give { height: 300vh; }
+.is-motion .scene--hero, .is-motion .scene--convo { height: 130vh; }
+.is-motion .scene--life, .is-motion .scene--loud, .is-motion .scene--give { height: 195vh; }
 .is-motion .scene__inner {
   position: sticky; top: 0; height: 100vh; height: 100svh;
   padding: calc(var(--nav-h) + 3vh) var(--pad) 0;
@@ -363,8 +363,8 @@ legend { padding: 0; margin-bottom: 8px; }
 .is-motion #eq rect { transform-box: fill-box; transform-origin: 50% 100%; }
 
 /* jazda: kolesá, cesta, pruženie karosérie */
-.is-motion .wheel .spin { animation: spin .9s linear infinite paused; }
-.is-motion .road__dashes { animation: dashes .36s linear infinite paused; }
+.is-motion .wheel .spin { animation: spin .55s linear infinite paused; }
+.is-motion .road__dashes { animation: dashes .22s linear infinite paused; }
 .is-motion .van .bob { animation: bob .3s ease-in-out infinite alternate paused; }
 .is-driving:not(.is-parked) .wheel .spin,
 .is-driving:not(.is-parked) .road__dashes,
@@ -374,10 +374,10 @@ legend { padding: 0; margin-bottom: 8px; }
 @keyframes bob { to { translate: 0 -1.6px; } }
 
 /* rave: lasery, dav, ekvalizér, reproduktory */
-.is-motion .lasers i { animation: sweep 2.2s ease-in-out infinite alternate paused; }
-.is-motion .lasers i:nth-child(2n) { animation-direction: alternate-reverse; animation-duration: 1.7s; }
-.is-motion .lasers i:nth-child(3) { animation-duration: 2.8s; }
-.is-motion #crowd-g .p { animation: jump .26s ease-in-out infinite alternate paused; }
+.is-motion .lasers i { animation: sweep 1.3s ease-in-out infinite alternate paused; }
+.is-motion .lasers i:nth-child(2n) { animation-direction: alternate-reverse; animation-duration: 1s; }
+.is-motion .lasers i:nth-child(3) { animation-duration: 1.6s; }
+.is-motion #crowd-g .p { animation: jump .2s ease-in-out infinite alternate paused; }
 .is-motion #eq rect { animation: eq .3s ease-in-out infinite alternate paused; }
 .is-motion #eq rect:nth-child(3n) { animation-duration: .22s; }
 .is-motion #eq rect:nth-child(3n+1) { animation-duration: .37s; animation-delay: -.1s; }

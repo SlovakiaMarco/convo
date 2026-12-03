@@ -29,7 +29,7 @@
       if (!target) return;
       e.preventDefault();
       setMenu(false);
-      const extra = isMotion() ? (INTO[target.id] || 0) * innerHeight : 0;
+      const extra = isMotion() ? (INTO[target.id] || 0) * unit() : 0;
       const top = target.getBoundingClientRect().top + scrollY + extra;
       scrollTo({ top, behavior: reduce.matches ? 'auto' : 'smooth' });
       history.replaceState(null, '', a.hash);
@@ -47,11 +47,13 @@
   $$('.scene').forEach((s) => io.observe(s));
 
   // pri animovanej verzii sa farba menu riadi tým, čo je práve na javisku
+  // 1 jednotka príbehu = 1/13 cesty po scénu Pridaj sa (sedí s časovou osou v story.js)
+  const unit = () => document.getElementById('pridaj-sa').offsetTop / 13;
   const THEMES = [[3.55, 'light'], [6.45, 'purple'], [9.75, 'dark'], [12.95, 'light'], [99, 'purple']];
   const syncTheme = () => {
     if (!isMotion()) return;
-    if (!innerHeight) return;
-    const t = scrollY / innerHeight;
+    const u = unit(); if (!u) return;
+    const t = scrollY / u;
     const theme = (THEMES.find(([u]) => t < u) || THEMES[THEMES.length - 1])[1];
     if (body.dataset.theme !== theme) body.dataset.theme = theme;
   };

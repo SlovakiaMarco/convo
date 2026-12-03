@@ -81,7 +81,7 @@
       scrollTrigger: {
         start: 0,
         end: () => $('#pridaj-sa').offsetTop,
-        scrub: 0.6,
+        scrub: 0.25,
         invalidateOnRefresh: true,
         onUpdate: (self) => { const t = self.progress * S.join; updateClock(t); setAmbient(t); },
       },
@@ -168,13 +168,13 @@
           defaults: { ease: 'power3.out' },
           scrollTrigger: { trigger: sec, start: 'top 65%', toggleActions: 'play none none reverse' },
         })
-          .from($$('.line > span', sec), { yPercent: 115, stagger: 0.1, duration: 0.8 })
-          .from($$('.reveal', sec), { y: 24, autoAlpha: 0, stagger: 0.08, duration: 0.6 }, 0.25);
+          .from($$('.line > span', sec), { yPercent: 115, stagger: 0.07, duration: 0.5 })
+          .from($$('.reveal', sec), { y: 24, autoAlpha: 0, stagger: 0.05, duration: 0.4 }, 0.15);
       }
       const perks = $$('.perk', sec);
       if (perks.length) {
         gsap.from(perks, {
-          y: 140, scale: 0.5, autoAlpha: 0, stagger: 0.15, duration: 0.7, ease: 'back.out(1.4)',
+          y: 140, scale: 0.5, autoAlpha: 0, stagger: 0.08, duration: 0.45, ease: 'back.out(1.6)',
           scrollTrigger: { trigger: sec, start: 'top 5%', toggleActions: 'play none none reverse' },
         });
       }
@@ -196,7 +196,7 @@
     gsap.set('#tire-front', { scale: 0.001, transformOrigin: '50% 50%' });
     gsap.set('#hub-front', { autoAlpha: 0 });
     const { logoDot, hub, D } = G;
-    const intro = gsap.timeline({ onComplete: startDriving })
+    const intro = gsap.timeline({ onComplete: startDriving }).timeScale(1.7) // svižnejší úvod (~2 s)
       .from('.hero-logo', { autoAlpha: 0, y: 20, duration: 0.8 }, 0)
       .from('.scene--hero .line > span', { yPercent: 115, duration: 1, ease: 'power4.out', stagger: 0.12 }, 0.15)
       .from(['.scene--hero .eyebrow', '.scene--hero .lead', '.scroll-hint'], { autoAlpha: 0, y: 16, duration: 0.8, stagger: 0.1 }, 0.5)
