@@ -26,6 +26,8 @@
   const PERK_T = [10.2, 10.7, 11.15]; // stred každého kroku na časovej osi (scrollom sa naň dá skočiť)
   let perkIdx = -1;
   const perkFromT = (t) => (t < 10.45 ? 0 : t < 10.95 ? 1 : 2);
+  // riadok nadpisu príde zboku: 1. zľava, 2. sprava… (o celú šírku riadku, takže je skrytý v maske)
+  const fromSide = (i, el) => (i % 2 ? 1 : -1) * (el.parentElement.offsetWidth || innerWidth);
   const BOX_D = '#roofbox';
   const BOARD_D = 'M84 33C130 24 270 24 314 31Q321 33 314 35C270 42 130 42 84 33Z';
 
@@ -194,8 +196,8 @@
           defaults: { ease: 'power3.out' },
           scrollTrigger: { trigger: sec, start: 'top 65%', toggleActions: 'play none none reverse' },
         })
-          .from($$('.line > span', sec), { yPercent: 115, stagger: 0.07, duration: 0.5 })
-          .from($$('.reveal', sec), { y: 24, autoAlpha: 0, stagger: 0.05, duration: 0.4 }, 0.15);
+          .from($$('.line > span', sec), { x: fromSide, stagger: 0.08, duration: 0.6 })
+          .from($$('.reveal', sec), { x: -70, autoAlpha: 0, stagger: 0.05, duration: 0.45 }, 0.15);
       }
       if (!isJoin) {
         gsap.to($('.scene__inner', sec), {
@@ -237,7 +239,7 @@
     gsap.set('.perk', { opacity: 0 });
     $$('[data-perk]').forEach((btn) => btn.addEventListener('click', () => {
       const y = PERK_T[+btn.dataset.perk] * ($('#pridaj-sa').offsetTop / S.join);
-      if (window.convoLenis) window.convoLenis.scrollTo(y, { duration: 0.9 });
+      if (window.convoJump) window.convoJump(y, { cover: false });
       else scrollTo({ top: y, behavior: 'smooth' });
     }));
   }
@@ -248,9 +250,9 @@
     $$('[data-perk]').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
     $('[data-perk-index]').textContent = String(i + 1).padStart(2, '0');
     $('.van-tag span').textContent = TAGS[i];
-    if (prev > -1) gsap.to(perks[prev], { opacity: 0, y: -30 * dir, rotation: -3 * dir, scale: 0.92, duration: 0.3, ease: 'power2.in', overwrite: true });
-    gsap.fromTo(perks[i], { opacity: 0, y: 50 * dir, rotation: 3 * dir, scale: 0.9 },
-      { opacity: 1, y: 0, rotation: 0, scale: 1, duration: 0.55, ease: 'back.out(1.7)', overwrite: true });
+    if (prev > -1) gsap.to(perks[prev], { opacity: 0, x: -90 * dir, rotation: -3 * dir, scale: 0.94, duration: 0.3, ease: 'power2.in', overwrite: true });
+    gsap.fromTo(perks[i], { opacity: 0, x: 120 * dir, rotation: 3 * dir, scale: 0.94 },
+      { opacity: 1, x: 0, rotation: 0, scale: 1, duration: 0.55, ease: 'back.out(1.5)', overwrite: true });
     const item = [null, '#cargo-box', '#cargo-jacket'][i]; // náradie a oblečenie „vyskočia“ v otvorenej dodávke
     if (item && prev > -1) gsap.fromTo(item, { scale: 0.3, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.6, ease: 'back.out(3)' });
     if (prev > -1) gsap.fromTo('.van-tag span', { scale: 0.8 }, { scale: 1, duration: 0.4, ease: 'back.out(3)' });
@@ -267,8 +269,8 @@
     const { logoDot, hub, D } = G;
     const intro = gsap.timeline({ onComplete: startDriving }).timeScale(1.7) // svižnejší úvod (~2 s)
       .from('.hero-logo', { autoAlpha: 0, y: 20, duration: 0.8 }, 0)
-      .from('.scene--hero .line > span', { yPercent: 115, duration: 1, ease: 'power4.out', stagger: 0.12 }, 0.15)
-      .from(['.scene--hero .eyebrow', '.scene--hero .lead', '.scroll-hint'], { autoAlpha: 0, y: 16, duration: 0.8, stagger: 0.1 }, 0.5)
+      .from('.scene--hero .line > span', { x: fromSide, duration: 1, ease: 'power4.out', stagger: 0.12 }, 0.15)
+      .from(['.scene--hero .eyebrow', '.scene--hero .lead', '.scroll-hint'], { autoAlpha: 0, x: (i) => (i % 2 ? 50 : -50), duration: 0.8, stagger: 0.1 }, 0.5)
       .from('#logo-dot', { y: -420, duration: 1.2, ease: 'bounce.out' }, 0.4) // jednotky loga (969 = šírka)
       .from(van, { x: () => -innerWidth, duration: 1.4, ease: 'power3.out' }, 0.2)
       .from('#wheel-back', { rotation: -900, transformOrigin: '50% 50%', duration: 1.4, ease: 'power3.out' }, 0.2)

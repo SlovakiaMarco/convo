@@ -458,3 +458,27 @@ html.lenis, html.lenis body { height: auto; }
   .is-motion .perk svg { width: 44px; height: 44px; }
   .is-motion .perk p { font-size: 14px; }
 }
+
+/* =========================================================
+   HORNÁ LIŠTA: rozmazané pozadie pod logom a časom,
+   aby sa pri scrolle neprekrývali s textom
+   ========================================================= */
+.nav::before {
+  content: ""; position: absolute; inset: 0 0 -20px; z-index: -1; pointer-events: none;
+  background: rgba(255, 255, 255, .6);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent);
+  mask-image: linear-gradient(to bottom, #000 62%, transparent);
+  transition: background-color .3s, opacity .3s;
+}
+body[data-theme="purple"] .nav::before { background: rgba(96, 76, 251, .55); }
+body[data-theme="dark"] .nav::before { background: rgba(0, 0, 0, .5); }
+.nav--open::before { opacity: 0; }
+
+/* opona pri skoku na scénu */
+.curtain {
+  position: fixed; inset: 0; z-index: 35; pointer-events: none;
+  display: grid; place-items: center;
+  background: var(--purple); opacity: 0; visibility: hidden;
+}
+.curtain span { width: 18px; height: 18px; border-radius: 50%; background: var(--green); }

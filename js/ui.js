@@ -23,6 +23,29 @@
   menuBtns.forEach((b) => b.addEventListener('click', () => setMenu(!nav.classList.contains('nav--open'))));
   addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 
+  /* ---------- skok na miesto: hneď tam, bez prehrávania všetkých animácií cestou ---------- */
+  const curtain = $('.curtain');
+  const snapScrubs = () => {
+    if (!window.ScrollTrigger) return;
+    ScrollTrigger.update();
+    // scroll-animácie (scrub) sa hneď dokončia na cieľovej pozícii, nedobiehajú postupne
+    ScrollTrigger.getAll().forEach((st) => { const tw = st.getTween && st.getTween(); if (tw) tw.progress(1); });
+  };
+  const instantScroll = (y) => {
+    if (lenis()) lenis().scrollTo(y, { immediate: true, force: true });
+    else scrollTo(0, y);
+    snapScrubs();
+  };
+  window.convoJump = (y, { cover = true } = {}) => {
+    if (!isMotion() || !window.gsap) { scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' }); return; }
+    if (!cover || !curtain) { instantScroll(y); return; }
+    // krátka opona vo farbe značky zakryje strih, scéna sa potom ukáže už „hotová“
+    gsap.timeline()
+      .to(curtain, { autoAlpha: 1, duration: 0.15, ease: 'power1.in', overwrite: true })
+      .add(() => instantScroll(y))
+      .to(curtain, { autoAlpha: 0, duration: 0.3, ease: 'power1.out' }, '+=0.05');
+  };
+
   // skok na scénu: pri animovanej verzii trochu „do“ scény, aby už bola premena rozbehnutá
   const INTO = { 'co-je-convo': 0.5, zivot: 0.6, energia: 0.6, 'co-dostanes': 0.4 };
   $$('a[href^="#"]').forEach((a) => {
@@ -33,8 +56,7 @@
       setMenu(false);
       const extra = isMotion() ? (INTO[target.id] || 0) * unit() : 0;
       const top = target.getBoundingClientRect().top + scrollY + extra;
-      if (lenis()) lenis().scrollTo(top, { duration: 1.2 });
-      else scrollTo({ top, behavior: reduce.matches ? 'auto' : 'smooth' });
+      window.convoJump(top);
       history.replaceState(null, '', a.hash);
     });
   });
@@ -55,7 +77,7 @@
     entries.forEach((e) => {
       if (!e.isIntersecting || !dockLabel || dockLabel.textContent === e.target.dataset.label) return;
       dockLabel.textContent = e.target.dataset.label;
-      if (window.gsap && isMotion()) gsap.fromTo(dockLabel, { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, overwrite: true });
+      if (window.gsap && isMotion()) gsap.fromTo(dockLabel, { x: 14, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, overwrite: true });
     });
   }, { rootMargin: '-50% 0px -50% 0px' });
   $$('.scene[data-label]').forEach((s) => dockIo.observe(s));
