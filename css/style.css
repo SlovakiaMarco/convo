@@ -214,7 +214,9 @@ html:not(.is-motion) #eq { display: none; }
   .van-tag { left: auto; right: calc(50% + var(--van-w) / 2 + 12px); bottom: calc(var(--road) + var(--van-w) * .18); }
   .van-tag span::after { content: "→"; }
 }
-.crowd { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(var(--road) - 6px); } /* dav je celý pod čiarou cesty */
+.crowd { position: absolute; left: 0; bottom: 0; width: 100%; height: 17vh; z-index: 1; } /* dav je celý (bez orezaných hláv), ale za dodávkou */
+.van { z-index: 2; }
+.van-tag, .roll-dot { z-index: 3; }
 .roll-dot {
   position: absolute; left: 0; top: 0;
   width: calc(var(--van-w) * 22 / 420); aspect-ratio: 1; border-radius: 50%;
