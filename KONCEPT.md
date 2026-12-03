@@ -21,6 +21,8 @@ Zelená bodka z loga Convo vypadne, dokotúľa sa pod dodávku a stane sa z nej 
 
 Premeny sú viazané na scroll so **scrub**, takže idú dopredu aj dozadu presne podľa prsta/kolieska.
 
+**Vodorovná cesta:** návštevník scrolluje normálne dole, ale stránka ide do strany ako jazda. Každá scéna príde sprava, podrží sa, kým prebehne jej premena, a odíde doľava. Posledná scéna (Pridaj sa) tiež príde sprava a potom sa už normálne scrolluje dole ku kontaktom.
+
 **Živé scény:** nič nečaká na scroll. Po načítaní bodka sama skočí do kolesa a dodávka sa rozbehne. Kolesá, cesta a pruženie idú stále (pri parkovaní v scéne 5 zastanú). Na rave sa lasery, dav, ekvalizér a reproduktory hýbu samy a texty sa po príchode do scény prehrajú samy.
 
 ## Povinné body zo zadania

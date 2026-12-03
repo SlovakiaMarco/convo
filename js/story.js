@@ -28,6 +28,12 @@
   const perkFromT = (t) => (t < 10.45 ? 0 : t < 10.95 ? 1 : 2);
   // riadok nadpisu príde zboku: 1. zľava, 2. sprava… (o celú šírku riadku, takže je skrytý v maske)
   const fromSide = (i, el) => (i % 2 ? 1 : -1) * (el.parentElement.offsetWidth || innerWidth);
+  // VODOROVNÝ PÁS: scroll ide dole, scény idú do strany. Prechod i → i+1 začína v čase SLIDE[i] (trvá 0,6).
+  const SLIDE = [1.4, 3.4, 6.4, 9.4, 12.4];
+  const SLIDE_D = 0.6;
+  // kedy je scéna „na mieste“ (stred príchodu): spúšťa sa jej text
+  const ENTER = { 'co-je-convo': 1.7, zivot: 3.7, energia: 6.7, 'co-dostanes': 9.7, 'pridaj-sa': 12.7 };
+  const U = () => $('#pridaj-sa').offsetTop / S.join; // px na 1 jednotku príbehu (offsetTop ignoruje transformácie)
   const BOX_D = '#roofbox';
   const BOARD_D = 'M84 33C130 24 270 24 314 31Q321 33 314 35C270 42 130 42 84 33Z';
 
@@ -165,6 +171,19 @@
       .to('#wheel-back', { rotation: spin(0.6), transformOrigin: '50% 50%', duration: 0.6, ease: 'power2.in' }, 11.6)
       .to('#wheel-front', { rotation: spin(0.6), transformOrigin: '50% 50%', duration: 0.6, ease: 'power2.in' }, 11.6);
 
+    /* VODOROVNÁ CESTA: každá scéna príde sprava, podrží sa a odíde doľava */
+    const panels = $$('.scene:not(.scene--join) > .scene__inner');
+    gsap.set(panels.slice(1), { xPercent: 100 });
+    panels.forEach((p, i) => {
+      if (i > 0) tl.to(p, { xPercent: 0, duration: SLIDE_D, ease: 'power2.inOut' }, SLIDE[i - 1]);
+      tl.to(p, { xPercent: -100, duration: SLIDE_D, ease: 'power2.inOut' }, SLIDE[i]);
+    });
+    // posledná scéna (Pridaj sa) je bežná stránka: príde sprava a pritom drží hore (y kompenzuje scroll),
+    // potom sa už scrolluje normálne dole ku kontaktom
+    const join = $('#pridaj-sa'), j0 = S.join - SLIDE_D;
+    tl.fromTo(join, { y: () => -SLIDE_D * U() }, { y: 0, duration: SLIDE_D, ease: 'none' }, j0)
+      .fromTo(join, { xPercent: 100 }, { xPercent: 0, duration: SLIDE_D, ease: 'power2.inOut' }, j0);
+
     tl.set({}, {}, S.join); // dĺžka osi = 13 obrazoviek
     const t0 = scrollY / (($('#pridaj-sa').offsetTop / S.join) || innerHeight);
     setAmbient(t0); setPerk(perkFromT(t0));
@@ -184,26 +203,19 @@
       });
       gsap.fromTo($$('.w', el), { opacity: 0.14 }, {
         opacity: 1, stagger: 0.1, ease: 'none',
-        scrollTrigger: { trigger: el.closest('.scene'), start: 'top 60%', end: 'top 5%', scrub: true },
+        scrollTrigger: { start: () => U() * (ENTER[el.closest('.scene').id] + 0.2), end: () => U() * (ENTER[el.closest('.scene').id] + 1), scrub: true, invalidateOnRefresh: true },
       });
       return [el, text];
     });
     $$('.scene').forEach((sec) => {
       const isHero = sec.classList.contains('scene--hero');
-      const isJoin = sec.classList.contains('scene--join');
       if (!isHero) {
         gsap.timeline({
           defaults: { ease: 'power3.out' },
-          scrollTrigger: { trigger: sec, start: 'top 65%', toggleActions: 'play none none reverse' },
+          scrollTrigger: { start: () => U() * ENTER[sec.id], toggleActions: 'play none none reverse', invalidateOnRefresh: true },
         })
           .from($$('.line > span', sec), { x: fromSide, stagger: 0.08, duration: 0.6 })
           .from($$('.reveal', sec), { x: -70, autoAlpha: 0, stagger: 0.05, duration: 0.45 }, 0.15);
-      }
-      if (!isJoin) {
-        gsap.to($('.scene__inner', sec), {
-          autoAlpha: 0, y: -40, ease: 'none',
-          scrollTrigger: { trigger: sec, start: 'bottom 90%', end: 'bottom 35%', scrub: 0.5 },
-        });
       }
     });
     return () => words.forEach(([el, text]) => { el.textContent = text; });

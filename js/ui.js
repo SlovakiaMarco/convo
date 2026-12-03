@@ -40,10 +40,10 @@
     if (!isMotion() || !window.gsap) { scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' }); return; }
     if (!cover || !curtain) { instantScroll(y); return; }
     // krátka opona vo farbe značky zakryje strih, scéna sa potom ukáže už „hotová“
-    gsap.timeline()
-      .to(curtain, { autoAlpha: 1, duration: 0.15, ease: 'power1.in', overwrite: true })
-      .add(() => instantScroll(y))
-      .to(curtain, { autoAlpha: 0, duration: 0.3, ease: 'power1.out' }, '+=0.05');
+    // presun sa stane hneď pri kliknutí (nečaká na animačný cyklus), opona potom len zmizne
+    gsap.set(curtain, { autoAlpha: 1 });
+    instantScroll(y);
+    gsap.to(curtain, { autoAlpha: 0, duration: 0.35, delay: 0.05, ease: 'power1.out', overwrite: true });
   };
 
   // skok na scénu: pri animovanej verzii trochu „do“ scény, aby už bola premena rozbehnutá
@@ -55,7 +55,7 @@
       e.preventDefault();
       setMenu(false);
       const extra = isMotion() ? (INTO[target.id] || 0) * unit() : 0;
-      const top = target.getBoundingClientRect().top + scrollY + extra;
+      const top = target.offsetTop + extra;
       window.convoJump(top);
       history.replaceState(null, '', a.hash);
     });
@@ -73,11 +73,17 @@
 
   /* ---------- dock dole: názov scény, v ktorej práve si ---------- */
   const dockLabel = $('[data-dock-label]');
+  const setDock = (label) => {
+    if (!dockLabel || !label || dockLabel.textContent === label) return;
+    dockLabel.textContent = label;
+    if (window.gsap && isMotion()) gsap.fromTo(dockLabel, { x: 14, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, overwrite: true });
+  };
+  // s animáciami: názov podľa toho, ktorá scéna je práve na mieste (v jednotkách príbehu)
+  const DOCK_T = [[1.7, 'uvod'], [3.7, 'co-je-convo'], [6.7, 'zivot'], [9.7, 'energia'], [12.7, 'co-dostanes'], [99, 'pridaj-sa']];
   const dockIo = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
-      if (!e.isIntersecting || !dockLabel || dockLabel.textContent === e.target.dataset.label) return;
-      dockLabel.textContent = e.target.dataset.label;
-      if (window.gsap && isMotion()) gsap.fromTo(dockLabel, { x: 14, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, overwrite: true });
+      if (!e.isIntersecting || isMotion()) return;
+      setDock(e.target.dataset.label);
     });
   }, { rootMargin: '-50% 0px -50% 0px' });
   $$('.scene[data-label]').forEach((s) => dockIo.observe(s));
@@ -92,6 +98,8 @@
     const t = scrollY / u;
     const theme = (THEMES.find(([u]) => t < u) || THEMES[THEMES.length - 1])[1];
     if (body.dataset.theme !== theme) body.dataset.theme = theme;
+    const id = (DOCK_T.find(([u]) => t < u) || DOCK_T[DOCK_T.length - 1])[1];
+    setDock(document.getElementById(id).dataset.label);
   };
   addEventListener('scroll', syncTheme, { passive: true });
   addEventListener('load', syncTheme);
