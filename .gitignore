@@ -1,0 +1,9 @@
+# zadanie od klienta – neverejné
+*.pdf
+
+# lokálne nastavenia
+.claude/
+
+# systém
+Thumbs.db
+.DS_Store

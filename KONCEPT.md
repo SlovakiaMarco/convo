@@ -1,0 +1,64 @@
+# CONVO: scroll príbeh „Bodka, ktorá nezastaví“
+
+## Nápad v jednej vete
+Zelená bodka z loga Convo vypadne, dokotúľa sa pod dodávku a stane sa z nej koleso. Dodávka potom celým webom ide jedným dňom: ráno práca, poobede hory, v noci rave a ráno znova štart. Scroll je cesta a v rohu menu bežia hodiny dňa.
+
+## Prečo práve takto
+- **Motív = to, čo Convo naozaj dáva.** Dodávka je zároveň príbeh aj informácia: auto od Conva. V jej útrobách je náradie a pracovné oblečenie.
+- **Bodka z loga je hrdina.** Nie je to cudzí obrázok, ale samotná značka. Najprv je kolesom, potom zapadajúcim slnkom a nakoniec štítkom vinylovej platne.
+- **Bez dlhých textov.** Hlavnú myšlienku („práca je súčasť života, nie celý život“) ukazuje to, čo sa deje s dodávkou: pracovný box sa zmení na surf a z dodávky sa stane sound systém.
+- **Pre 18–25 a mobil.** Veľké úzke verzálky, krátke vety, tykanie, rave/festival/cestovanie. Žiadne obleky, tabuľky ani korporátna modrá.
+
+## Scény (storyboard)
+| # | Scéna | Čo sa deje pri scrolle | Text |
+|---|-------|------------------------|------|
+| 1 | Úvod | Logo + dodávka bez predného kolesa. Bodka z loga skočí dole a stane sa kolesom. | YOUR LIFE. YOUR RULES. |
+| 2 | Čo je Convo | Dodávka sa rozbehne, okolo ide mesto so žeriavmi (pracovný svet). | Spájame ľudí s príležitosťami. |
+| 3 | Premena 1 | Koniec šichty: nebo zfialovie, vyrastú hory, bodka je zapadajúce slnko, box na streche sa **zmorfuje** na surf, dodávka je silueta so svetlami. | Práca nie je celý tvoj život. |
+| 4 | Premena 2 | Noc: z dodávky je sound systém (reproduktory, ekvalizér), kolesá sú vinylové platne, lasery, dav. Tlačidlo „Pusti beat“. | Work hard. Live loud. |
+| 5 | Čo dostaneš | Ráno: dodávka zaparkuje, otvorí dvere (vnútri náradie a oblečenie), štítok „Auto · od nás“, vyletia 3 karty: auto, náradie, oblečenie. Potom dodávka odíde. | Nezačínaš od nuly. |
+| 6 | Pridaj sa | Fialová plocha, zelené tlačidlo, kontakty, záverečný slogan. | Možno hľadáme práve teba. |
+
+Všetko je viazané na scroll so **scrub**, takže ide dopredu aj dozadu presne podľa prsta/kolieska.
+
+## Povinné body zo zadania
+- 6 scén na jednej stránke ✔
+- vlastný motív, ktorý sa hýbe podľa scrollu dopredu aj dozadu ✔
+- 2 premeny na voľný čas (+ bonusová 3.: ráno → práca) ✔
+- auto, náradie a oblečenie jasne odkomunikované (karty + otvorená dodávka) ✔
+- farby iba #604CFB, #00A551, biela, čierna (hory sú tmavšie odtiene fialovej); písma Big Shoulders Display, Inter, Space Mono ✔
+- menu so skokom na každú scénu, tlačidlo CHCEM SA PRIDAŤ otvorí formulár ✔
+- mobil: testované na 375 × 812, texty čitateľné ✔
+- `prefers-reduced-motion`: web sa zobrazí ako bežná statická stránka s farebnými sekciami ✔ (náhľad: `index.html?static`)
+- ilustrácie sú SVG, žiadne ťažké obrázky; animujú sa hlavne transform a opacity ✔
+
+## Bonusy
+- skutočný morfing tvaru (box → surf, GSAP MorphSVG)
+- animácia loga: bodka sa odkotúľa a stane sa kolesom
+- vlastný kurzor: zelená bodka (len pri myši)
+- ukazovateľ postupu: malé koleso, ktoré sa kotúľa po pravom okraji
+- zvuk: beat generovaný v prehliadači (Web Audio), **iba po kliknutí**, pri odchode zo scény stíchne; reproduktory pulzujú do rytmu
+- hodiny v menu ukazujú čas príbehu (07:00 → 16:30 → 23:45 → 07:00)
+
+## Čo treba od Conva doplniť
+1. **Logo:** `assets/convo-logo.svg` a `assets/convo-logo-white.svg` sú vektorizované z loga v PDF zadaní (presné farby #604CFB a #00A551). Bodka je samostatný kruh, aby sa dala animovať. Ak má Convo originálny vektorový súbor (SVG/AI), stačí ním nahradiť tieto dva súbory a cestu písmen v symbole `#convo-letters` v `index.html`.
+2. **Kontakty:** e-mail, telefón a Instagram v scéne 6 sú zástupné (`hello@convo.example`, `+421 900 000 000`, `@convo`).
+3. **Formulár:** teraz pripraví e-mail (mailto). Na ostrom webe ho treba napojiť na server alebo CRM a doplniť odkaz na zásady ochrany osobných údajov.
+4. Finálne texty a fotky (zadanie počíta s ich dodaním). Fotky ukladať ako WebP.
+
+## Ako to spustiť
+Stačí otvoriť `index.html` cez lokálny server, napr. v priečinku projektu:
+```
+python -m http.server 5510
+```
+a potom otvoriť `http://localhost:5510`. Verzia bez animácií: `http://localhost:5510/?static`.
+
+## Súbory
+- `index.html`: štruktúra, 6 scén, SVG dodávka, formulár
+- `css/style.css`: farby, písma, rozloženie, mobil, statická verzia
+- `js/story.js`: celý scroll príbeh (jedna časová os GSAP + ScrollTrigger, scrub)
+- `js/ui.js`: menu, farba menu podľa scény, formulár, kurzor, beat
+- `assets/`: logo (zatiaľ náhradné), favicon
+
+## Môj prompt pre AI (vlastnými slovami)
+> Robím jednostránkový scroll web pre Convo (práca pre ľudí 18–25). Hlavný motív je fialová dodávka Conva. Na začiatku jej chýba predné koleso a zelená bodka z loga doň pri scrolle skočí. Scroll je jeden deň: mesto so žeriavmi → západ slnka v horách (box na streche sa zmení na surf, slnko je zelená bodka) → noc a rave (dodávka je sound systém, kolesá sú platne) → ráno dodávka otvorí dvere a ukáže auto, náradie a oblečenie → výzva „Chcem sa pridať“. Použi GSAP ScrollTrigger so scrub, SVG po vrstvách, animuj iba transform a opacity. Iba 4 farby loga, zelená len ako akcent. Na mobile to musí byť čitateľné a s vypnutými animáciami to musí fungovať ako normálna stránka.
