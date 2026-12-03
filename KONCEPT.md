@@ -44,8 +44,8 @@ Premeny sú viazané na scroll so **scrub**, takže idú dopredu aj dozadu presn
 
 ## Čo treba od Conva doplniť
 1. **Logo:** `assets/convo-logo.svg` a `assets/convo-logo-white.svg` sú vektorizované z loga v PDF zadaní (presné farby #604CFB a #00A551). Bodka je samostatný kruh, aby sa dala animovať. Ak má Convo originálny vektorový súbor (SVG/AI), stačí ním nahradiť tieto dva súbory a cestu písmen v symbole `#convo-letters` v `index.html`.
-2. **Kontakty:** e-mail, telefón a Instagram v scéne 6 sú zástupné (`hello@convo.example`, `+421 900 000 000`, `@convo`).
-3. **Formulár:** teraz pripraví e-mail (mailto). Na ostrom webe ho treba napojiť na server alebo CRM a doplniť odkaz na zásady ochrany osobných údajov.
+2. **Kontakty:** doplnené (info@convo.sk, 0905 506 055, Instagram, Facebook, adresa v Prešove).
+3. **Formulár:** zámerne iba cez mailto: pripraví e-mail na info@convo.sk, návštevník ho odošle zo svojej pošty. Vhodné je doplniť odkaz na zásady ochrany osobných údajov.
 4. Finálne texty a fotky (zadanie počíta s ich dodaním). Fotky ukladať ako WebP.
 
 ## Ako to spustiť

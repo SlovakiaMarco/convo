@@ -214,7 +214,7 @@ html:not(.is-motion) #eq { display: none; }
   .van-tag { left: auto; right: calc(50% + var(--van-w) / 2 + 12px); bottom: calc(var(--road) + var(--van-w) * .18); }
   .van-tag span::after { content: "→"; }
 }
-.crowd { position: absolute; left: 0; bottom: 0; width: 100%; height: 17vh; }
+.crowd { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(var(--road) - 6px); } /* dav je celý pod čiarou cesty */
 .roll-dot {
   position: absolute; left: 0; top: 0;
   width: calc(var(--van-w) * 22 / 420); aspect-ratio: 1; border-radius: 50%;
@@ -293,6 +293,7 @@ main { position: relative; z-index: 1; }
 .contacts { display: flex; flex-wrap: wrap; gap: 14px 40px; margin-top: 48px; }
 .contacts li { display: flex; flex-direction: column; gap: 4px; }
 .contacts span { opacity: .65; }
+.contacts address { font-style: normal; font-size: 15px; text-transform: none; letter-spacing: 0; line-height: 1.4; }
 .contacts a { font-size: 15px; text-decoration: none; border-bottom: 2px solid transparent; }
 .contacts a:hover { border-color: var(--green); }
 .slogan { margin-top: 9vh; font-size: clamp(40px, 8vw, 104px); }
