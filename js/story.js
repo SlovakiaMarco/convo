@@ -207,12 +207,15 @@
 
   /* ---------------- úvod po načítaní ---------------- */
   function introHero() {
-    gsap.from('.scene--hero .line > span', { yPercent: 115, duration: 1, ease: 'power4.out', stagger: 0.12, delay: 0.15 });
-    gsap.from(['.scene--hero .eyebrow', '.scene--hero .lead', '.scroll-hint'], { autoAlpha: 0, y: 16, duration: 0.8, stagger: 0.1, delay: 0.5 });
-    gsap.from('.hero-logo', { autoAlpha: 0, y: 20, duration: 0.8 });
-    gsap.from('#logo-dot', { y: -420, duration: 1.2, ease: 'bounce.out', delay: 0.4 }); // jednotky loga (969 = šírka)
-    gsap.from('.van', { x: () => -innerWidth, duration: 1.4, ease: 'power3.out', delay: 0.2 });
-    gsap.from('#wheel-back', { rotation: -900, transformOrigin: '50% 50%', duration: 1.4, ease: 'power3.out', delay: 0.2 });
+    const intro = gsap.timeline()
+      .from('.scene--hero .line > span', { yPercent: 115, duration: 1, ease: 'power4.out', stagger: 0.12 }, 0.15)
+      .from(['.scene--hero .eyebrow', '.scene--hero .lead', '.scroll-hint'], { autoAlpha: 0, y: 16, duration: 0.8, stagger: 0.1 }, 0.5)
+      .from('.hero-logo', { autoAlpha: 0, y: 20, duration: 0.8 }, 0)
+      .from('#logo-dot', { y: -420, duration: 1.2, ease: 'bounce.out' }, 0.4) // jednotky loga (969 = šírka)
+      .from('.van', { x: () => -innerWidth, duration: 1.4, ease: 'power3.out' }, 0.2)
+      .from('#wheel-back', { rotation: -900, transformOrigin: '50% 50%', duration: 1.4, ease: 'power3.out' }, 0.2);
+    // keď návštevník začne scrollovať skôr, úvod sa hneď dokončí (nebije sa so scroll animáciou)
+    addEventListener('scroll', () => intro.progress(1), { once: true, passive: true });
   }
 
   /* ---------------- ukazovateľ postupu ---------------- */
