@@ -48,6 +48,14 @@
 
 <div class="cursor" aria-hidden="true"></div>
 
+<!-- dock dole: kde práve si + rýchla akcia (na mobile aj menu) -->
+<div class="dock">
+  <span class="dock__dot" aria-hidden="true"></span>
+  <span class="dock__label mono" data-dock-label aria-live="polite">Úvod</span>
+  <a class="dock__cta mono" href="#pridaj-sa">Pridaj sa</a>
+  <button class="dock__menu mono" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+</div>
+
 <!-- ============ JAVISKO (fixné pozadie, ktoré riadi scroll) ============ -->
 <div class="stage" aria-hidden="true">
   <div class="sky sky--purple"></div>
@@ -88,9 +96,9 @@
       <path id="van-window" d="M302 52H334L364 96H302Z" fill="#fff"/>
       <g id="cargo">
         <rect x="22" y="46" width="66" height="108" fill="#000"/>
-        <path d="M55 52v6M40 66l15-8 15 8v38H58V86h-6v18H40Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
-        <rect x="32" y="120" width="46" height="26" rx="3" fill="#00A551"/>
-        <path d="M46 120v-6h18v6" fill="none" stroke="#00A551" stroke-width="4"/>
+        <path id="cargo-jacket" d="M55 52v6M40 66l15-8 15 8v38H58V86h-6v18H40Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+        <g id="cargo-box"><rect x="32" y="120" width="46" height="26" rx="3" fill="#00A551"/>
+        <path d="M46 120v-6h18v6" fill="none" stroke="#00A551" stroke-width="4"/></g>
       </g>
       <g id="door">
         <rect x="22" y="46" width="66" height="108" rx="3" fill="#604CFB" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>
@@ -138,7 +146,7 @@
 <!-- ============ PRÍBEH: 6 SCÉN ============ -->
 <main id="story">
 
-  <section id="uvod" class="scene scene--hero" data-theme="light">
+  <section id="uvod" class="scene scene--hero" data-theme="light" data-label="Úvod">
     <div class="scene__inner">
       <p class="eyebrow mono">Práca + život</p>
       <div class="hero-logo" aria-hidden="true">
@@ -153,30 +161,30 @@
     </div>
   </section>
 
-  <section id="co-je-convo" class="scene scene--convo" data-theme="light">
+  <section id="co-je-convo" class="scene scene--convo" data-theme="light" data-label="01 · Čo je Convo">
     <div class="scene__inner">
       <p class="eyebrow mono reveal">01 — Čo je Convo</p>
       <h2 class="display">
         <span class="line"><span>Spájame ľudí</span></span>
         <span class="line"><span>s príležitosťami<i>.</i></span></span>
       </h2>
-      <p class="lead reveal">Convo ťa prepojí s prácou, kde si poriadne zarobíš. A popri tom ti ostane čas na všetko ostatné.</p>
+      <p class="lead" data-words>Convo ťa prepojí s prácou, kde si poriadne zarobíš. A popri tom ti ostane čas na všetko ostatné.</p>
       <ul class="tags mono reveal"><li>práca</li><li>zárobok</li><li>voľný čas</li></ul>
     </div>
   </section>
 
-  <section id="zivot" class="scene scene--life" data-theme="purple">
+  <section id="zivot" class="scene scene--life" data-theme="purple" data-label="02 · Život">
     <div class="scene__inner">
       <p class="eyebrow mono reveal">02 — 16:30 · koniec šichty</p>
       <h2 class="display">
         <span class="line"><span>Práca nie je</span></span>
         <span class="line"><span>celý tvoj život<i>.</i></span></span>
       </h2>
-      <p class="lead reveal">Box s náradím sa mení na surf. Po robote sadáš do auta a ideš, kam chceš: hory, jazero, kamoši.</p>
+      <p class="lead" data-words>Box s náradím sa mení na surf. Po robote sadáš do auta a ideš, kam chceš: hory, jazero, kamoši.</p>
     </div>
   </section>
 
-  <section id="energia" class="scene scene--loud" data-theme="dark">
+  <section id="energia" class="scene scene--loud" data-theme="dark" data-label="03 · Energia">
     <div class="scene__inner">
       <p class="eyebrow mono reveal">03 — 23:45 · live loud</p>
       <h2 class="display">
@@ -188,7 +196,7 @@
     </div>
   </section>
 
-  <section id="co-dostanes" class="scene scene--give" data-theme="light">
+  <section id="co-dostanes" class="scene scene--give" data-theme="light" data-label="04 · Čo dostaneš">
     <div class="scene__inner">
       <p class="eyebrow mono reveal">04 — 07:00 · štart</p>
       <h2 class="display">
@@ -196,7 +204,15 @@
         <span class="line"><span>od nuly<i>.</i></span></span>
       </h2>
       <p class="lead reveal">Keď sa pridáš, dostaneš všetko, čo k práci potrebuješ. Ty prinesieš chuť.</p>
-      <ul class="perks">
+      <div class="perk-nav reveal">
+        <p class="perk-nav__count mono"><b data-perk-index>01</b> / 03</p>
+        <div class="perk-nav__chips" role="group" aria-label="Čo dostaneš">
+          <button type="button" data-perk="0" aria-pressed="true">Auto</button>
+          <button type="button" data-perk="1" aria-pressed="false">Náradie</button>
+          <button type="button" data-perk="2" aria-pressed="false">Oblečenie</button>
+        </div>
+      </div>
+      <ul class="perks reveal">
         <li class="perk">
           <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 32V18q0-4 4-4h22q3 0 5 3l5 7q4 1 4 5v3Z" fill="#604CFB"/><circle cx="14" cy="34" r="6" fill="#000"/><circle cx="36" cy="34" r="6" fill="#000"/><circle cx="36" cy="34" r="2.5" fill="#00A551"/></svg>
           <div><h3 class="mono">01 · Auto</h3><p>Na zákazky jazdíš autom od nás. Vlastné nepotrebuješ.</p></div>
@@ -213,7 +229,7 @@
     </div>
   </section>
 
-  <section id="pridaj-sa" class="scene scene--join" data-theme="purple">
+  <section id="pridaj-sa" class="scene scene--join" data-theme="purple" data-label="05 · Pridaj sa">
     <div class="join">
       <p class="eyebrow mono reveal">05 — tvoj ťah</p>
       <h2 class="display">
@@ -270,6 +286,7 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/MorphSVGPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/story.js"></script>
 </body>

@@ -34,6 +34,13 @@ Premeny sú viazané na scroll so **scrub**, takže idú dopredu aj dozadu presn
 - `prefers-reduced-motion`: web sa zobrazí ako bežná statická stránka s farebnými sekciami ✔ (náhľad: `index.html?static`)
 - ilustrácie sú SVG, žiadne ťažké obrázky; animujú sa hlavne transform a opacity ✔
 
+## Inšpirované referenciou Kebabing
+- **Lenis plynulý scroll:** scrub premeny pôsobia plynulejšie a koliesko je o niečo rýchlejšie.
+- **Dock dole:** ukazuje, v ktorej scéne si, a má rýchle tlačidlo „Pridaj sa“. Na mobile cez neho otvoríš menu, takže ho palec dosiahne.
+- **Slovo po slove:** texty v scénach 2 a 3 sa rozsvecujú podľa scrollu.
+- **„Čo dostaneš“ po krokoch:** Auto → Náradie → Oblečenie s počítadlom 01/03 a čipmi. V otvorenej dodávke pri tom „vyskočí“ náradie aj oblečenie.
+- **Náklon dodávky za myšou** (iba desktop).
+
 ## Bonusy
 - skutočný morfing tvaru (box → surf, GSAP MorphSVG)
 - animácia loga: bodka sa odkotúľa a stane sa kolesom

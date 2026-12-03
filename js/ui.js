@@ -11,14 +11,16 @@
   const isMotion = () => root.classList.contains('is-motion');
 
   /* ---------- menu ---------- */
-  const nav = $('.nav'), burger = $('.nav__burger'), links = $$('.nav__menu a');
+  const nav = $('.nav'), links = $$('.nav__menu a');
+  const menuBtns = $$('.nav__burger, .dock__menu'); // menu sa otvára hore aj z docku dole
+  const lenis = () => window.convoLenis; // plynulý scroll (vytvára ho story.js iba s animáciami)
   const setMenu = (open) => {
     nav.classList.toggle('nav--open', open);
-    burger.setAttribute('aria-expanded', String(open));
-    burger.textContent = open ? 'Zavrieť' : 'Menu';
+    menuBtns.forEach((b) => { b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Zavrieť' : 'Menu'; });
     root.style.overflow = open ? 'hidden' : '';
+    if (lenis()) open ? lenis().stop() : lenis().start();
   };
-  burger.addEventListener('click', () => setMenu(!nav.classList.contains('nav--open')));
+  menuBtns.forEach((b) => b.addEventListener('click', () => setMenu(!nav.classList.contains('nav--open'))));
   addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 
   // skok na scénu: pri animovanej verzii trochu „do“ scény, aby už bola premena rozbehnutá
@@ -31,7 +33,8 @@
       setMenu(false);
       const extra = isMotion() ? (INTO[target.id] || 0) * unit() : 0;
       const top = target.getBoundingClientRect().top + scrollY + extra;
-      scrollTo({ top, behavior: reduce.matches ? 'auto' : 'smooth' });
+      if (lenis()) lenis().scrollTo(top, { duration: 1.2 });
+      else scrollTo({ top, behavior: reduce.matches ? 'auto' : 'smooth' });
       history.replaceState(null, '', a.hash);
     });
   });
@@ -45,6 +48,17 @@
     });
   }, { rootMargin: '-6% 0px -93% 0px' });
   $$('.scene').forEach((s) => io.observe(s));
+
+  /* ---------- dock dole: názov scény, v ktorej práve si ---------- */
+  const dockLabel = $('[data-dock-label]');
+  const dockIo = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting || !dockLabel || dockLabel.textContent === e.target.dataset.label) return;
+      dockLabel.textContent = e.target.dataset.label;
+      if (window.gsap && isMotion()) gsap.fromTo(dockLabel, { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, overwrite: true });
+    });
+  }, { rootMargin: '-50% 0px -50% 0px' });
+  $$('.scene[data-label]').forEach((s) => dockIo.observe(s));
 
   // pri animovanej verzii sa farba menu riadi tým, čo je práve na javisku
   // 1 jednotka príbehu = 1/13 cesty po scénu Pridaj sa (sedí s časovou osou v story.js)
@@ -69,12 +83,14 @@
     if (typeof dialog.showModal === 'function') {
       errorEl.hidden = true; doneEl.hidden = true;
       dialog.showModal();
+      if (lenis()) lenis().stop();
       $('input[name="meno"]', form).focus();
     } else {
       location.href = 'mailto:' + email() + '?subject=' + encodeURIComponent('Chcem sa pridať');
     }
   }));
   $('[data-close-form]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => { if (lenis()) lenis().start(); });
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
 
   form.addEventListener('submit', (e) => {
@@ -97,7 +113,7 @@
       'Mesto: ' + ((data.get('mesto') || '').trim() || '-'),
       'Mimo práce ma baví: ' + (data.getAll('baví').join(', ') || '-'),
     ];
-    // Bez servera: formulár pripraví e-mail. Na ostrý web napojiť na backend/CRM.
+    // Bez servera: formulár pripraví e-mail na info@convo.sk (mailto).
     location.href = 'mailto:' + email() +
       '?subject=' + encodeURIComponent('Chcem sa pridať – ' + meno) +
       '&body=' + encodeURIComponent(lines.join('\n'));

@@ -21,6 +21,11 @@
 
   const G = {};   // geometria zdieľaná medzi javiskom a úvodom
   const amb = {}; // aktuálne triedy „živých scén“ (is-rave, is-parked)
+  // „Čo dostaneš“ po krokoch (deklarované hore, lebo sa používajú hneď pri štarte)
+  const TAGS = ['Auto · od nás', 'Náradie · od nás', 'Oblečenie · od nás'];
+  const PERK_T = [10.2, 10.7, 11.15]; // stred každého kroku na časovej osi (scrollom sa naň dá skočiť)
+  let perkIdx = -1;
+  const perkFromT = (t) => (t < 10.45 ? 0 : t < 10.95 ? 1 : 2);
   const BOX_D = '#roofbox';
   const BOARD_D = 'M84 33C130 24 270 24 314 31Q321 33 314 35C270 42 130 42 84 33Z';
 
@@ -29,16 +34,21 @@
   const mm = gsap.matchMedia();
   if (!forceStatic) mm.add('(prefers-reduced-motion: no-preference)', () => {
     document.documentElement.classList.add('is-motion');
+    const lenis = initLenis();
     const boxD = $(BOX_D).getAttribute('d');
+    buildPerks();
     buildStage(boxD);
-    buildTexts();
+    const undoWords = buildTexts();
     buildProgress();
+    const undoTilt = buildTilt();
     introHero(window.scrollY < 40);
     window.addEventListener('convo:beat', onBeat);
     return () => {
       document.documentElement.classList.remove('is-motion', 'is-driving', 'is-rave', 'is-parked');
       window.removeEventListener('convo:beat', onBeat);
       $(BOX_D).setAttribute('d', boxD);
+      undoWords(); undoTilt();
+      if (lenis) { gsap.ticker.remove(lenis.__tick); lenis.destroy(); window.convoLenis = null; gsap.ticker.lagSmoothing(500, 33); }
     };
   });
 
@@ -83,7 +93,7 @@
         end: () => $('#pridaj-sa').offsetTop,
         scrub: 0.25,
         invalidateOnRefresh: true,
-        onUpdate: (self) => { const t = self.progress * S.join; updateClock(t); setAmbient(t); },
+        onUpdate: (self) => { const t = self.progress * S.join; updateClock(t); setAmbient(t); setPerk(perkFromT(t)); },
       },
     });
 
@@ -154,12 +164,28 @@
       .to('#wheel-front', { rotation: spin(0.6), transformOrigin: '50% 50%', duration: 0.6, ease: 'power2.in' }, 11.6);
 
     tl.set({}, {}, S.join); // dĺžka osi = 13 obrazoviek
-    setAmbient(scrollY / innerHeight);
+    const t0 = scrollY / (($('#pridaj-sa').offsetTop / S.join) || innerHeight);
+    setAmbient(t0); setPerk(perkFromT(t0));
     return tl;
   }
 
   /* ---------------- texty scén ---------------- */
   function buildTexts() {
+    // odkrývanie slovo po slove (ako citát na Kebabingu): slová sa rozsvietia podľa scrollu
+    const words = $$('[data-words]').map((el) => {
+      const text = el.textContent.trim();
+      el.textContent = '';
+      text.split(/\s+/).forEach((w, i) => {
+        if (i) el.append(' ');
+        const span = document.createElement('span');
+        span.className = 'w'; span.textContent = w; el.append(span);
+      });
+      gsap.fromTo($$('.w', el), { opacity: 0.14 }, {
+        opacity: 1, stagger: 0.1, ease: 'none',
+        scrollTrigger: { trigger: el.closest('.scene'), start: 'top 60%', end: 'top 5%', scrub: true },
+      });
+      return [el, text];
+    });
     $$('.scene').forEach((sec) => {
       const isHero = sec.classList.contains('scene--hero');
       const isJoin = sec.classList.contains('scene--join');
@@ -171,13 +197,6 @@
           .from($$('.line > span', sec), { yPercent: 115, stagger: 0.07, duration: 0.5 })
           .from($$('.reveal', sec), { y: 24, autoAlpha: 0, stagger: 0.05, duration: 0.4 }, 0.15);
       }
-      const perks = $$('.perk', sec);
-      if (perks.length) {
-        gsap.from(perks, {
-          y: 140, scale: 0.5, autoAlpha: 0, stagger: 0.08, duration: 0.45, ease: 'back.out(1.6)',
-          scrollTrigger: { trigger: sec, start: 'top 5%', toggleActions: 'play none none reverse' },
-        });
-      }
       if (!isJoin) {
         gsap.to($('.scene__inner', sec), {
           autoAlpha: 0, y: -40, ease: 'none',
@@ -185,6 +204,56 @@
         });
       }
     });
+    return () => words.forEach(([el, text]) => { el.textContent = text; });
+  }
+
+  /* ---------------- Lenis: plynulý scroll (ako Kebabing), o niečo rýchlejšie koliesko ---------------- */
+  function initLenis() {
+    if (!window.Lenis) return null;
+    const lenis = new Lenis({ lerp: 0.12, wheelMultiplier: 1.15, smoothWheel: true });
+    lenis.on('scroll', ScrollTrigger.update);
+    lenis.__tick = (time) => lenis.raf(time * 1000);
+    gsap.ticker.add(lenis.__tick);
+    gsap.ticker.lagSmoothing(0);
+    window.convoLenis = lenis; // používa ui.js (menu, formulár, skoky na scény)
+    return lenis;
+  }
+
+  /* ---------------- náklon dodávky za myšou (iba desktop s myšou) ---------------- */
+  function buildTilt() {
+    if (!matchMedia('(hover: hover) and (pointer: fine) and (min-width: 961px)').matches) return () => {};
+    const van = $('.van');
+    gsap.set(van, { transformPerspective: 900 });
+    const rx = gsap.quickTo(van, 'rotationX', { duration: 0.8, ease: 'power3' });
+    const ry = gsap.quickTo(van, 'rotationY', { duration: 0.8, ease: 'power3' });
+    const move = (e) => { ry((e.clientX / innerWidth - 0.5) * 18); rx(-(e.clientY / innerHeight - 0.5) * 10); };
+    addEventListener('pointermove', move, { passive: true });
+    return () => { removeEventListener('pointermove', move); gsap.set(van, { rotationX: 0, rotationY: 0 }); };
+  }
+
+  /* ---------------- „Čo dostaneš“ po krokoch: Auto → Náradie → Oblečenie ---------------- */
+  function buildPerks() {
+    perkIdx = -1;
+    gsap.set('.perk', { opacity: 0 });
+    $$('[data-perk]').forEach((btn) => btn.addEventListener('click', () => {
+      const y = PERK_T[+btn.dataset.perk] * ($('#pridaj-sa').offsetTop / S.join);
+      if (window.convoLenis) window.convoLenis.scrollTo(y, { duration: 0.9 });
+      else scrollTo({ top: y, behavior: 'smooth' });
+    }));
+  }
+  function setPerk(i) {
+    if (i === perkIdx) return;
+    const prev = perkIdx, dir = i > prev ? 1 : -1, perks = $$('.perk');
+    perkIdx = i;
+    $$('[data-perk]').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+    $('[data-perk-index]').textContent = String(i + 1).padStart(2, '0');
+    $('.van-tag span').textContent = TAGS[i];
+    if (prev > -1) gsap.to(perks[prev], { opacity: 0, y: -30 * dir, rotation: -3 * dir, scale: 0.92, duration: 0.3, ease: 'power2.in', overwrite: true });
+    gsap.fromTo(perks[i], { opacity: 0, y: 50 * dir, rotation: 3 * dir, scale: 0.9 },
+      { opacity: 1, y: 0, rotation: 0, scale: 1, duration: 0.55, ease: 'back.out(1.7)', overwrite: true });
+    const item = [null, '#cargo-box', '#cargo-jacket'][i]; // náradie a oblečenie „vyskočia“ v otvorenej dodávke
+    if (item && prev > -1) gsap.fromTo(item, { scale: 0.3, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.6, ease: 'back.out(3)' });
+    if (prev > -1) gsap.fromTo('.van-tag span', { scale: 0.8 }, { scale: 1, duration: 0.4, ease: 'back.out(3)' });
   }
 
   /* ---------------- úvod po načítaní ---------------- */
