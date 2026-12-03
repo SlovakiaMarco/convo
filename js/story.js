@@ -19,6 +19,8 @@
   // Začiatky scén v „obrazovkách“ (musí sedieť s výškami v CSS: 200/200/300/300/300vh)
   const S = { hero: 0, convo: 2, life: 4, loud: 7, give: 10, join: 13 };
 
+  const G = {};   // geometria zdieľaná medzi javiskom a úvodom
+  const amb = {}; // aktuálne triedy „živých scén“ (is-rave, is-parked)
   const BOX_D = '#roofbox';
   const BOARD_D = 'M84 33C130 24 270 24 314 31Q321 33 314 35C270 42 130 42 84 33Z';
 
@@ -31,10 +33,10 @@
     buildStage(boxD);
     buildTexts();
     buildProgress();
-    if (window.scrollY < 40) introHero();
+    introHero(window.scrollY < 40);
     window.addEventListener('convo:beat', onBeat);
     return () => {
-      document.documentElement.classList.remove('is-motion');
+      document.documentElement.classList.remove('is-motion', 'is-driving', 'is-rave', 'is-parked');
       window.removeEventListener('convo:beat', onBeat);
       $(BOX_D).setAttribute('d', boxD);
     };
@@ -64,15 +66,14 @@
       return { x: left + (330 / 420) * W, y: top + (160 / 190) * H };
     };
     const D = () => dot.offsetWidth;
+    Object.assign(G, { logoDot, hub, D });
 
     gsap.set(['.city', '.mountains', '.sun', '.lasers', '.crowd'], { visibility: 'visible' });
     gsap.set('.mountains', { yPercent: 100 });
     gsap.set('.sun', { autoAlpha: 0 });
     gsap.set('.lasers', { autoAlpha: 0 });
     gsap.set('.crowd', { yPercent: 100 });
-    gsap.set('#tire-front', { scale: 0.001, transformOrigin: '50% 50%' });
-    gsap.set('#hub-front', { autoAlpha: 0 });
-    gsap.set('#eq rect', { scaleY: 0, transformOrigin: '50% 100%' });
+    gsap.set('#eq', { scaleY: 0, transformOrigin: '50% 100%' });
     gsap.set('#speakers .spk', { scale: 0, transformOrigin: '50% 50%' });
 
     const tl = gsap.timeline({
@@ -82,24 +83,9 @@
         end: () => $('#pridaj-sa').offsetTop,
         scrub: 0.6,
         invalidateOnRefresh: true,
-        onUpdate: (self) => updateClock(self.progress * S.join),
+        onUpdate: (self) => { const t = self.progress * S.join; updateClock(t); setAmbient(t); },
       },
     });
-
-    /* 1 · HERO — bodka vypadne z loga a stane sa predným kolesom */
-    tl.set('#logo-dot', { autoAlpha: 0 }, 0.02)
-      .set(dot, { autoAlpha: 1 }, 0.02)
-      .fromTo(dot,
-        { x: () => logoDot().x - D() / 2, scale: () => logoDot().d / D(), rotation: 0 },
-        { x: () => hub().x - D() / 2, scale: 1, rotation: 540, duration: 0.7, ease: 'power1.inOut' }, 0.02)
-      .fromTo(dot,
-        { y: () => logoDot().y - D() / 2 },
-        { y: () => hub().y - D() / 2, duration: 0.7, ease: 'bounce.out' }, 0.02)
-      .set(dot, { autoAlpha: 0 }, 0.72)
-      .set('#hub-front', { autoAlpha: 1 }, 0.72)
-      .to('#tire-front', { scale: 1, duration: 0.2, ease: 'back.out(2.5)' }, 0.72)
-      .to(van, { rotation: -2.5, transformOrigin: '20% 100%', duration: 0.08 }, 0.74)
-      .to(van, { rotation: 0, duration: 0.14, ease: 'power2.out' }, 0.82);
 
     /* jazda: cesta, kolesá (0.9 → 10) */
     tl.to('.road__dashes', {
@@ -141,20 +127,14 @@
       .to('.wheel .grooves', { opacity: 1, duration: 0.4 }, 6.6)
       .set('#speakers', { opacity: 1 }, 6.65)
       .to('#speakers .spk', { scale: 1, stagger: 0.1, duration: 0.4, ease: 'back.out(2)' }, 6.65)
-      .to('#eq rect', { scaleY: 1, stagger: 0.04, duration: 0.4, ease: 'back.out(2)' }, 6.8)
+      .to('#eq', { scaleY: 1, duration: 0.4, ease: 'back.out(2)' }, 6.8)
       .to('.lasers', { autoAlpha: 1, duration: 0.4 }, 6.9)
-      .fromTo('.lasers i', { rotation: (i) => (i - 2) * -16 },
-        { rotation: (i) => (i - 2) * 16, duration: 0.8, ease: 'sine.inOut', repeat: 2, yoyo: true }, 7)
-      .to('.crowd', { yPercent: 0, duration: 0.6, ease: 'power2.out' }, 6.9)
-      .to('#crowd-g .p', { y: -16, duration: 0.18, ease: 'sine.inOut',
-        stagger: { each: 0.015, from: 'random', repeat: 9, yoyo: true } }, 7.4)
-      .to('#eq rect', { scaleY: () => gsap.utils.random(0.25, 1.15), duration: 0.2,
-        stagger: { each: 0.03, repeat: 7, yoyo: true } }, 7.55);
+      .to('.crowd', { yPercent: 0, duration: 0.6, ease: 'power2.out' }, 6.9);
 
     /* ráno: späť do práce (9.4 → 10) */
     tl.to('.crowd', { yPercent: 100, duration: 0.5, ease: 'power2.in' }, 9.4)
       .to('.lasers', { autoAlpha: 0, duration: 0.3 }, 9.4)
-      .to('#eq rect', { scaleY: 0, duration: 0.3, stagger: 0.02 }, 9.4)
+      .to('#eq', { scaleY: 0, duration: 0.3 }, 9.4)
       .to('#speakers .spk', { scale: 0, duration: 0.3 }, 9.5)
       .to('.wheel .grooves', { opacity: 0, duration: 0.3 }, 9.6)
       .to('.sky--black', { opacity: 0, duration: 0.6 }, 9.5)
@@ -174,6 +154,7 @@
       .to('#wheel-front', { rotation: spin(0.6), transformOrigin: '50% 50%', duration: 0.6, ease: 'power2.in' }, 11.6);
 
     tl.set({}, {}, S.join); // dĺžka osi = 13 obrazoviek
+    setAmbient(scrollY / innerHeight);
     return tl;
   }
 
@@ -183,17 +164,18 @@
       const isHero = sec.classList.contains('scene--hero');
       const isJoin = sec.classList.contains('scene--join');
       if (!isHero) {
-        const tl = gsap.timeline({
-          scrollTrigger: { trigger: sec, start: 'top 75%', end: isJoin ? 'top 25%' : 'top top', scrub: 0.5 },
-        });
-        tl.from($$('.line > span', sec), { yPercent: 115, stagger: 0.12, duration: 0.5, ease: 'power3.out' })
-          .from($$('.reveal', sec), { y: 24, autoAlpha: 0, stagger: 0.08, duration: 0.4 }, 0.15);
+        gsap.timeline({
+          defaults: { ease: 'power3.out' },
+          scrollTrigger: { trigger: sec, start: 'top 65%', toggleActions: 'play none none reverse' },
+        })
+          .from($$('.line > span', sec), { yPercent: 115, stagger: 0.1, duration: 0.8 })
+          .from($$('.reveal', sec), { y: 24, autoAlpha: 0, stagger: 0.08, duration: 0.6 }, 0.25);
       }
       const perks = $$('.perk', sec);
       if (perks.length) {
         gsap.from(perks, {
-          y: () => innerHeight * 0.35, scale: 0.5, autoAlpha: 0, stagger: 0.15, ease: 'back.out(1.3)',
-          scrollTrigger: { trigger: sec, start: 'top top', end: () => '+=' + innerHeight * 0.6, scrub: 0.5, invalidateOnRefresh: true },
+          y: 140, scale: 0.5, autoAlpha: 0, stagger: 0.15, duration: 0.7, ease: 'back.out(1.4)',
+          scrollTrigger: { trigger: sec, start: 'top 5%', toggleActions: 'play none none reverse' },
         });
       }
       if (!isJoin) {
@@ -206,16 +188,45 @@
   }
 
   /* ---------------- úvod po načítaní ---------------- */
-  function introHero() {
-    const intro = gsap.timeline()
+  function introHero(play) {
+    const root = document.documentElement, dot = $('.roll-dot'), van = $('.van');
+    const startDriving = () => root.classList.add('is-driving');
+    if (!play) { gsap.set('#logo-dot', { autoAlpha: 0 }); startDriving(); return; }
+
+    gsap.set('#tire-front', { scale: 0.001, transformOrigin: '50% 50%' });
+    gsap.set('#hub-front', { autoAlpha: 0 });
+    const { logoDot, hub, D } = G;
+    const intro = gsap.timeline({ onComplete: startDriving })
+      .from('.hero-logo', { autoAlpha: 0, y: 20, duration: 0.8 }, 0)
       .from('.scene--hero .line > span', { yPercent: 115, duration: 1, ease: 'power4.out', stagger: 0.12 }, 0.15)
       .from(['.scene--hero .eyebrow', '.scene--hero .lead', '.scroll-hint'], { autoAlpha: 0, y: 16, duration: 0.8, stagger: 0.1 }, 0.5)
-      .from('.hero-logo', { autoAlpha: 0, y: 20, duration: 0.8 }, 0)
       .from('#logo-dot', { y: -420, duration: 1.2, ease: 'bounce.out' }, 0.4) // jednotky loga (969 = šírka)
-      .from('.van', { x: () => -innerWidth, duration: 1.4, ease: 'power3.out' }, 0.2)
-      .from('#wheel-back', { rotation: -900, transformOrigin: '50% 50%', duration: 1.4, ease: 'power3.out' }, 0.2);
+      .from(van, { x: () => -innerWidth, duration: 1.4, ease: 'power3.out' }, 0.2)
+      .from('#wheel-back', { rotation: -900, transformOrigin: '50% 50%', duration: 1.4, ease: 'power3.out' }, 0.2)
+      // bodka vyskočí z loga a dokotúľa sa na miesto predného kolesa
+      .set('#logo-dot', { autoAlpha: 0 }, 1.9)
+      .set(dot, { autoAlpha: 1 }, 1.9)
+      .fromTo(dot,
+        { x: () => logoDot().x - D() / 2, scale: () => logoDot().d / D(), rotation: 0 },
+        { x: () => hub().x - D() / 2, scale: 1, rotation: 540, duration: 1, ease: 'power1.inOut', immediateRender: false }, 1.9)
+      .fromTo(dot,
+        { y: () => logoDot().y - D() / 2 },
+        { y: () => hub().y - D() / 2, duration: 1, ease: 'bounce.out', immediateRender: false }, 1.9)
+      .set(dot, { autoAlpha: 0 }, 2.9)
+      .set('#hub-front', { autoAlpha: 1 }, 2.9)
+      .to('#tire-front', { scale: 1, duration: 0.35, ease: 'back.out(2.5)' }, 2.9)
+      .call(startDriving, null, 2.95) // koleso je na mieste → dodávka sa rozbehne
+      .to(van, { rotation: -2.5, transformOrigin: '20% 100%', duration: 0.12 }, 2.95)
+      .to(van, { rotation: 0, duration: 0.25, ease: 'power2.out' }, 3.07);
     // keď návštevník začne scrollovať skôr, úvod sa hneď dokončí (nebije sa so scroll animáciou)
     addEventListener('scroll', () => intro.progress(1), { once: true, passive: true });
+  }
+
+  /* ---------------- živé scény: triedy pre pohyb bez scrollu (CSS animácie) ---------------- */
+  function setAmbient(t) {
+    const root = document.documentElement;
+    const want = { 'is-rave': t > 6.6 && t < 9.8, 'is-parked': t > 10.05 && t < 11.55 };
+    for (const k in want) if (amb[k] !== want[k]) { amb[k] = want[k]; root.classList.toggle(k, want[k]); }
   }
 
   /* ---------------- ukazovateľ postupu ---------------- */
@@ -281,7 +292,7 @@
     const r = rng(5); let out = '';
     for (let i = 0; i < 27; i++) {
       const x = i * 46 + r() * 18 - 9, hy = 112 + r() * 42, hr = 15 + r() * 6;
-      out += `<g class="p"><circle cx="${x}" cy="${hy}" r="${hr}" stroke="none"/><rect x="${x - hr * 1.5}" y="${hy + hr + 4}" width="${hr * 3}" height="120" rx="${hr}" stroke="none"/>`;
+      out += `<g class="p" style="animation-delay:${(-r()).toFixed(2)}s;animation-duration:${(0.22 + r() * 0.08).toFixed(2)}s"><circle cx="${x}" cy="${hy}" r="${hr}" stroke="none"/><rect x="${x - hr * 1.5}" y="${hy + hr + 4}" width="${hr * 3}" height="120" rx="${hr}" stroke="none"/>`;
       if (r() > 0.4) {
         const s = r() > 0.5 ? 1 : -1;
         out += `<path d="M${x + s * hr} ${hy + hr + 16}L${x + s * (hr + 16)} ${hy - 36 - r() * 30}" stroke-width="10" stroke-linecap="round" fill="none"/>`;

@@ -19,7 +19,9 @@ Zelená bodka z loga Convo vypadne, dokotúľa sa pod dodávku a stane sa z nej 
 | 5 | Čo dostaneš | Ráno: dodávka zaparkuje, otvorí dvere (vnútri náradie a oblečenie), štítok „Auto · od nás“, vyletia 3 karty: auto, náradie, oblečenie. Potom dodávka odíde. | Nezačínaš od nuly. |
 | 6 | Pridaj sa | Fialová plocha, zelené tlačidlo, kontakty, záverečný slogan. | Možno hľadáme práve teba. |
 
-Všetko je viazané na scroll so **scrub**, takže ide dopredu aj dozadu presne podľa prsta/kolieska.
+Premeny sú viazané na scroll so **scrub**, takže idú dopredu aj dozadu presne podľa prsta/kolieska.
+
+**Živé scény:** nič nečaká na scroll. Po načítaní bodka sama skočí do kolesa a dodávka sa rozbehne. Kolesá, cesta a pruženie idú stále (pri parkovaní v scéne 5 zastanú). Na rave sa lasery, dav, ekvalizér a reproduktory hýbu samy a texty sa po príchode do scény prehrajú samy.
 
 ## Povinné body zo zadania
 - 6 scén na jednej stránke ✔

@@ -352,3 +352,43 @@ legend { padding: 0; margin-bottom: 8px; }
 @media (max-height: 700px) and (max-width: 760px) {
   .perk p { display: none; }
 }
+
+/* =========================================================
+   ŽIVÉ SCÉNY: pohyb aj bez scrollu (iba v animovanej verzii)
+   CSS vlastnosti translate / rotate / scale sa skladajú s transformáciami z GSAP,
+   takže scroll a „samopohyb“ sa nebijú.
+   ========================================================= */
+.is-motion .wheel .spin,
+.is-motion #speakers .ring { transform-box: fill-box; transform-origin: 50% 50%; }
+.is-motion #eq rect { transform-box: fill-box; transform-origin: 50% 100%; }
+
+/* jazda: kolesá, cesta, pruženie karosérie */
+.is-motion .wheel .spin { animation: spin .9s linear infinite paused; }
+.is-motion .road__dashes { animation: dashes .36s linear infinite paused; }
+.is-motion .van .bob { animation: bob .3s ease-in-out infinite alternate paused; }
+.is-driving:not(.is-parked) .wheel .spin,
+.is-driving:not(.is-parked) .road__dashes,
+.is-driving:not(.is-parked) .van .bob { animation-play-state: running; }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes dashes { to { translate: -80px 0; } }
+@keyframes bob { to { translate: 0 -1.6px; } }
+
+/* rave: lasery, dav, ekvalizér, reproduktory */
+.is-motion .lasers i { animation: sweep 2.2s ease-in-out infinite alternate paused; }
+.is-motion .lasers i:nth-child(2n) { animation-direction: alternate-reverse; animation-duration: 1.7s; }
+.is-motion .lasers i:nth-child(3) { animation-duration: 2.8s; }
+.is-motion #crowd-g .p { animation: jump .26s ease-in-out infinite alternate paused; }
+.is-motion #eq rect { animation: eq .3s ease-in-out infinite alternate paused; }
+.is-motion #eq rect:nth-child(3n) { animation-duration: .22s; }
+.is-motion #eq rect:nth-child(3n+1) { animation-duration: .37s; animation-delay: -.1s; }
+.is-motion #eq rect:nth-child(4n) { animation-delay: -.2s; }
+.is-motion #speakers .ring { animation: thump .242s ease-out infinite alternate paused; }
+.is-rave .lasers i, .is-rave #crowd-g .p, .is-rave #eq rect, .is-rave #speakers .ring { animation-play-state: running; }
+@keyframes sweep { from { rotate: -24deg; } to { rotate: 24deg; } }
+@keyframes jump { to { translate: 0 -16px; } }
+@keyframes eq { to { scale: 1 .25; } }
+@keyframes thump { to { scale: 1.14; } }
+
+/* slnko jemne žiari */
+.is-motion .sun { animation: glow 2.6s ease-in-out infinite alternate; }
+@keyframes glow { to { scale: 1.07; } }
